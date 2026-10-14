@@ -65,6 +65,20 @@
         pre code {
             font-family: 'JetBrains Mono', monospace;
         }
+        /* KaTeX Equation Responsive Styling */
+        .katex-display {
+            margin: 0.5em 0 !important;
+            overflow-x: hidden !important;
+            overflow-y: hidden !important;
+        }
+        .katex {
+            font-size: 1.05em;
+        }
+        @media (max-width: 640px) {
+            .katex {
+                font-size: 0.88em;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-cyan-500 selection:text-black">
@@ -383,7 +397,7 @@
                 <p class="text-sm text-slate-400 leading-relaxed mb-4">
                     Generate 100,000+ synthetic transport trajectories in Python using Newton's cooling law and kinetic damage modeling:
                 </p>
-                <div class="p-3 rounded-lg bg-slate-950 font-mono text-xs text-slate-300 mb-3 overflow-x-auto">
+                <div class="p-3 rounded-lg bg-slate-950 font-mono text-xs text-slate-300 mb-3 text-center">
                     $$\frac{dT_{in}}{dt} = -k(T_{in} - T_{amb}) + Q_{cooling}$$
                 </div>
                 <p class="text-xs text-slate-400 leading-relaxed">
@@ -432,93 +446,115 @@
             </div>
 
             <!-- Master Formula Card -->
-            <div class="glass-card p-8 rounded-2xl border border-cyan-500/30 max-w-4xl mx-auto glow-cyan mb-12">
-                <div class="text-xs uppercase font-mono tracking-wider text-cyan-400 mb-2 font-semibold">Composite Master Equation</div>
-                <div class="text-xl sm:text-2xl font-mono text-white text-center py-4 overflow-x-auto">
-                    $$TRI(t) = \min\Big(100, \; w_1 S_{temp}(t) + w_2 S_{time}(t) + w_3 S_{shock}(t) + w_4 S_{lid}(t)\Big)$$
+            <div class="glass-card p-6 sm:p-8 rounded-2xl border border-cyan-500/30 max-w-4xl mx-auto glow-cyan mb-12">
+                <div class="text-xs uppercase font-mono tracking-wider text-cyan-400 mb-2 font-semibold text-center sm:text-left">Composite Master Equation</div>
+                <div class="text-center py-2">
+                    <div class="text-lg sm:text-2xl font-mono text-white">
+                        $$TRI(t) = \min\Big(100, \; \sum_{i=1}^4 w_i \cdot S_i(t)\Big)$$
+                    </div>
+                    <div class="text-xs sm:text-base font-mono text-cyan-300/90 mt-1">
+                        $$= \min\Big(100, \; 0.40 S_{temp} + 0.30 S_{time} + 0.15 S_{shock} + 0.15 S_{lid}\Big)$$
+                    </div>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-center text-xs font-mono border-t border-slate-800 pt-6">
-                    <div class="p-2 rounded bg-slate-950/60"><span class="text-cyan-400 font-bold">w₁ = 0.40</span><br><span class="text-slate-400">Thermal Weight</span></div>
-                    <div class="p-2 rounded bg-slate-950/60"><span class="text-teal-400 font-bold">w₂ = 0.30</span><br><span class="text-slate-400">Ischemia Time Weight</span></div>
-                    <div class="p-2 rounded bg-slate-950/60"><span class="text-sky-400 font-bold">w₃ = 0.15</span><br><span class="text-slate-400">Kinematic Shock</span></div>
-                    <div class="p-2 rounded bg-slate-950/60"><span class="text-indigo-400 font-bold">w₄ = 0.15</span><br><span class="text-slate-400">Lid Breach / Tamper</span></div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-5 text-center text-xs font-mono border-t border-slate-800 pt-5">
+                    <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80"><span class="text-cyan-400 font-bold text-sm">w₁ = 0.40</span><br><span class="text-slate-400 text-[11px]">Thermal Weight</span></div>
+                    <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80"><span class="text-teal-400 font-bold text-sm">w₂ = 0.30</span><br><span class="text-slate-400 text-[11px]">Ischemia Time</span></div>
+                    <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80"><span class="text-sky-400 font-bold text-sm">w₃ = 0.15</span><br><span class="text-slate-400 text-[11px]">Kinematic Shock</span></div>
+                    <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80"><span class="text-indigo-400 font-bold text-sm">w₄ = 0.15</span><br><span class="text-slate-400 text-[11px]">Lid Breach</span></div>
                 </div>
             </div>
 
             <!-- Detailed Sub-Equations -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
                 <!-- 1. Thermal Penalty -->
-                <div class="glass-card p-6 rounded-xl border border-slate-800">
-                    <div class="flex items-center justify-between mb-3">
-                        <h4 class="font-bold text-white text-base">1. Thermal Degradation Penalty</h4>
-                        <span class="text-xs font-mono text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded">S_temp(t)</span>
-                    </div>
-                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
-                        Combines instantaneous excursion penalty with cumulative degree-minute thermal debt above optimal storage ($4^\circ\text{C}$):
-                    </p>
-                    <div class="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-200 overflow-x-auto mb-3">
-                        $$\Delta T(t) = \begin{cases} 
-                        100, & T(t) \le 0^\circ\text{C} \quad \text{(Frostbite/Crystal)} \\
-                        0, & 2^\circ\text{C} \le T(t) \le 6^\circ\text{C} \quad \text{(Optimal)} \\
-                        \left(\frac{T(t) - 6}{2}\right) \cdot 40, & 6^\circ\text{C} < T(t) \le 8^\circ\text{C} \\
-                        40 + 60\left(1 - e^{-0.4(T(t)-8)}\right), & T(t) > 8^\circ\text{C} \quad \text{(Warm Ischemia)}
-                        \end{cases}$$
-                    </div>
-                    <div class="bg-slate-950/60 p-3 rounded-lg font-mono text-xs text-slate-400 overflow-x-auto">
-                        $$S_{temp}(t) = 0.70 \cdot \Delta T(t) + 0.30 \cdot \min\left(100, \; \lambda \int_0^t \max(0, T(\tau)-6)\,d\tau\right)$$
+                <div class="glass-card p-5 sm:p-6 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-white text-sm sm:text-base">1. Thermal Degradation Penalty</h4>
+                            <span class="text-xs font-mono text-cyan-400 bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800/40">S_temp(t)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+                            Instantaneous piecewise excursion $\Delta T(t)$ combined with cumulative degree-minute thermal debt:
+                        </p>
+                        <div class="bg-slate-950 p-3 rounded-lg text-slate-200 mb-3 text-center">
+                            $$\Delta T(t) = \begin{cases} 
+                            100, & T \le 0^\circ\text{C} \\
+                            0, & 2^\circ\text{C} \le T \le 6^\circ\text{C} \\
+                            \frac{T - 6}{2} \cdot 40, & 6^\circ\text{C} < T \le 8^\circ\text{C} \\
+                            40 + 60\left(1 - e^{-0.4(T-8)}\right), & T > 8^\circ\text{C}
+                            \end{cases}$$
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono mb-3">
+                            <div class="p-1 rounded bg-slate-900 border border-red-900/40 text-red-300"><span class="text-white font-bold">T ≤ 0°C:</span> Freezing (100)</div>
+                            <div class="p-1 rounded bg-slate-900 border border-teal-900/40 text-teal-300"><span class="text-white font-bold">2°C–6°C:</span> Optimal (0)</div>
+                            <div class="p-1 rounded bg-slate-900 border border-yellow-900/40 text-yellow-300"><span class="text-white font-bold">6°C–8°C:</span> Drift (0–40)</div>
+                            <div class="p-1 rounded bg-slate-900 border border-red-900/40 text-red-300"><span class="text-white font-bold">T > 8°C:</span> Ischemia (&gt;40)</div>
+                        </div>
+                        <div class="bg-slate-950/70 p-2.5 rounded-lg text-slate-300 text-center">
+                            <div class="text-xs">$$S_{temp}(t) = 0.70 \cdot \Delta T(t) + 0.30 \cdot D_{accum}(t)$$</div>
+                            <div class="text-[11px] text-slate-400 mt-1">
+                                $$D_{accum}(t) = \min\left(100, \; \lambda \int_0^t \max(0, T(\tau)-6)\,d\tau\right)$$
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- 2. Cold Ischemia Time -->
-                <div class="glass-card p-6 rounded-xl border border-slate-800">
-                    <div class="flex items-center justify-between mb-3">
-                        <h4 class="font-bold text-white text-base">2. Cold Ischemia Exhaustion</h4>
-                        <span class="text-xs font-mono text-teal-400 bg-teal-950 px-2 py-0.5 rounded">S_time(t)</span>
+                <div class="glass-card p-5 sm:p-6 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-white text-sm sm:text-base">2. Cold Ischemia Exhaustion</h4>
+                            <span class="text-xs font-mono text-teal-400 bg-teal-950 px-2 py-0.5 rounded border border-teal-800/40">S_time(t)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+                            Quadratic penalty representing non-linear cellular ATP depletion relative to maximum preservation time ($CIT_{max}$):
+                        </p>
+                        <div class="bg-slate-950 p-4 rounded-lg text-slate-200 mb-3 text-center">
+                            $$S_{time}(t) = 100 \times \left( \frac{t_{elapsed}}{CIT_{max}} \right)^2$$
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
-                        Non-linear quadratic penalty representing ATP breakdown relative to organ maximum safe preservation ceiling ($CIT_{max}$):
-                    </p>
-                    <div class="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-200 overflow-x-auto mb-3">
-                        $$S_{time}(t) = 100 \times \left( \frac{t_{elapsed}}{CIT_{max}} \right)^2$$
-                    </div>
-                    <div class="p-3 bg-slate-950/60 rounded-lg text-xs font-mono text-slate-400 space-y-1">
-                        <div>• Heart / Lung: <span class="text-teal-300 font-bold">CIT_max = 6 hours</span></div>
-                        <div>• Liver: <span class="text-teal-300 font-bold">CIT_max = 12 hours</span></div>
-                        <div>• Kidney: <span class="text-teal-300 font-bold">CIT_max = 30 hours</span></div>
+                    <div class="p-3 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 space-y-1.5 border border-slate-800/60">
+                        <div class="flex justify-between"><span>• Heart / Lung:</span><span class="text-teal-300 font-bold">CIT_max = 6 hours</span></div>
+                        <div class="flex justify-between"><span>• Liver:</span><span class="text-teal-300 font-bold">CIT_max = 12 hours</span></div>
+                        <div class="flex justify-between"><span>• Kidney:</span><span class="text-teal-300 font-bold">CIT_max = 30 hours</span></div>
                     </div>
                 </div>
 
                 <!-- 3. Mechanical Shock -->
-                <div class="glass-card p-6 rounded-xl border border-slate-800">
-                    <div class="flex items-center justify-between mb-3">
-                        <h4 class="font-bold text-white text-base">3. Mechanical Shock & Vibration</h4>
-                        <span class="text-xs font-mono text-sky-400 bg-sky-950 px-2 py-0.5 rounded">S_shock(t)</span>
+                <div class="glass-card p-5 sm:p-6 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-white text-sm sm:text-base">3. Mechanical Shock & Vibration</h4>
+                            <span class="text-xs font-mono text-sky-400 bg-sky-950 px-2 py-0.5 rounded border border-sky-800/40">S_shock(t)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+                            Captures peak $g$-forces above vascular shear tolerance ($g_{thresh} = 2.0g$) plus continuous RMS road vibration:
+                        </p>
+                        <div class="bg-slate-950 p-3.5 rounded-lg text-slate-200 mb-3 text-center">
+                            $$S_{shock}(t) = \min\left(100, \; \mu \sum_{k=1}^{K} (g_k - 2.0)_+^2 + \nu \cdot \text{RMS}_{vib}\right)$$
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
-                        Detects peak $g$-forces above tolerance ($g_{thresh} = 2.0g$) that cause micro-vascular tearing, alongside continuous RMS road vibration:
-                    </p>
-                    <div class="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-200 overflow-x-auto mb-3">
-                        $$S_{shock}(t) = \min\left(100, \; \mu \sum_{k=1}^{K} \max(0, g_k - 2.0)^2 + \nu \cdot \text{RMS}_{vib}\right)$$
-                    </div>
-                    <div class="text-xs text-slate-400">
-                        Where $g_k = \frac{\sqrt{a_x^2 + a_y^2 + a_z^2}}{9.81\text{ m/s}^2}$.
+                    <div class="p-2.5 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-300 text-center border border-slate-800/60">
+                        $$g_k = \frac{\sqrt{a_x^2 + a_y^2 + a_z^2}}{9.81\text{ m/s}^2}$$
                     </div>
                 </div>
 
                 <!-- 4. Lid Violation -->
-                <div class="glass-card p-6 rounded-xl border border-slate-800">
-                    <div class="flex items-center justify-between mb-3">
-                        <h4 class="font-bold text-white text-base">4. Lid Tamper & Contamination</h4>
-                        <span class="text-xs font-mono text-indigo-400 bg-indigo-950 px-2 py-0.5 rounded">S_lid(t)</span>
+                <div class="glass-card p-5 sm:p-6 rounded-xl border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-white text-sm sm:text-base">4. Lid Tamper & Contamination</h4>
+                            <span class="text-xs font-mono text-indigo-400 bg-indigo-950 px-2 py-0.5 rounded border border-indigo-800/40">S_lid(t)</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+                            Penalizes exposure to ambient pathogen ingress and convective thermal destruction:
+                        </p>
+                        <div class="bg-slate-950 p-4 rounded-lg text-slate-200 mb-3 text-center">
+                            $$S_{lid}(t) = \min\Big(100, \; 30 \cdot N_{open} + 0.5 \cdot t_{open\_seconds}\Big)$$
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-400 mb-4 leading-relaxed">
-                        Penalizes chamber exposure to ambient pathogens and convective thermal heat rush:
-                    </p>
-                    <div class="bg-slate-950 p-4 rounded-lg font-mono text-xs text-slate-200 overflow-x-auto mb-3">
-                        $$S_{lid}(t) = \min\Big(100, \; 30 \cdot N_{open} + 0.5 \cdot t_{open\_seconds}\Big)$$
-                    </div>
-                    <div class="text-xs text-slate-400">
-                        Each unauthorized opening imposes an immediate 30-point base penalty plus continuous penalty for open exposure.
+                    <div class="p-3 bg-slate-950/70 rounded-lg text-xs font-mono text-slate-400 border border-slate-800/60 text-center">
+                        Base 30 pts per opening + continuous penalty per second unsealed.
                     </div>
                 </div>
             </div>
@@ -695,68 +731,7 @@
         </div>
     </section>
 
-    <!-- GitHub Pages Setup & CLI Instructions -->
-    <section class="py-20 bg-slate-900/60 border-t border-slate-800">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-10">
-                <div class="text-xs font-bold text-cyan-400 uppercase tracking-widest">Deployment Guide</div>
-                <h2 class="text-3xl font-extrabold text-white tracking-tight mt-1">
-                    How to Host on GitHub Pages
-                </h2>
-                <p class="text-slate-400 mt-2 text-sm">
-                    Follow these step-by-step commands to push this codebase to your repository <code class="text-cyan-300 font-mono">ORBITA_Methodology</code>.
-                </p>
-            </div>
 
-            <!-- Terminal block -->
-            <div class="glass-card rounded-2xl border border-slate-700/80 overflow-hidden shadow-2xl">
-                <div class="bg-slate-950 px-4 py-3 flex items-center justify-between border-b border-slate-800">
-                    <div class="flex items-center space-x-2">
-                        <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
-                        <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                        <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
-                        <span class="ml-2 text-xs font-mono text-slate-400">bash / powershell</span>
-                    </div>
-                    <span class="text-xs font-mono text-cyan-400">Target: aaron0745/ORBITA_Methodology</span>
-                </div>
-                <div class="p-6 font-mono text-xs sm:text-sm text-slate-200 space-y-4 overflow-x-auto">
-                    <div>
-                        <span class="text-slate-500"># 1. Navigate to the project directory</span><br>
-                        <span class="text-cyan-400">cd</span> C:\Users\bobby\ORBITA_Methodology
-                    </div>
-                    <div>
-                        <span class="text-slate-500"># 2. Initialize git and configure the remote</span><br>
-                        <span class="text-cyan-400">git</span> init<br>
-                        <span class="text-cyan-400">git</span> remote add origin https://github.com/aaron0745/ORBITA_Methodology.git
-                    </div>
-                    <div>
-                        <span class="text-slate-500"># 3. Stage and commit the web files</span><br>
-                        <span class="text-cyan-400">git</span> add .<br>
-                        <span class="text-cyan-400">git</span> commit -m <span class="text-emerald-300">"Add ORBITA AI organ transport methodology webpage and TRI simulator"</span>
-                    </div>
-                    <div>
-                        <span class="text-slate-500"># 4. Push to main branch</span><br>
-                        <span class="text-cyan-400">git</span> branch -M main<br>
-                        <span class="text-cyan-400">git</span> push -u origin main
-                    </div>
-                </div>
-            </div>
-
-            <!-- GitHub Pages Activation Steps -->
-            <div class="mt-8 p-6 rounded-2xl bg-cyan-950/40 border border-cyan-800/50">
-                <h4 class="text-base font-bold text-cyan-300 mb-2 flex items-center">
-                    <svg class="w-5 h-5 mr-2 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    Enabling GitHub Pages in Your Repo:
-                </h4>
-                <ol class="list-decimal pl-5 text-xs sm:text-sm text-slate-300 space-y-1.5">
-                    <li>Go to your GitHub repository: <a href="https://github.com/aaron0745/ORBITA_Methodology/settings/pages" target="_blank" class="text-cyan-400 underline font-mono">github.com/aaron0745/ORBITA_Methodology/settings/pages</a></li>
-                    <li>Under <strong>"Build and deployment"</strong> &gt; <strong>"Source"</strong>, select <span class="font-bold text-white">Deploy from a branch</span>.</li>
-                    <li>Under <strong>Branch</strong>, choose <span class="font-bold text-cyan-300">main</span> and folder <span class="font-bold text-cyan-300">/ (root)</span>, then click <strong>Save</strong>.</li>
-                    <li>Your live website will be accessible within 1–2 minutes at: <br><a href="https://aaron0745.github.io/ORBITA_Methodology/" target="_blank" class="text-teal-300 font-mono font-bold underline">https://aaron0745.github.io/ORBITA_Methodology/</a></li>
-                </ol>
-            </div>
-        </div>
-    </section>
 
     <!-- Footer -->
     <footer class="py-10 border-t border-slate-800 text-center text-xs text-slate-500 font-mono">
