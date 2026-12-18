@@ -28,26 +28,26 @@ Organ transplantation is a time-critical surgical intervention where the viabili
 └────────────────────────────────────────────────────────────────────────┘
 
  [1. SENSOR SUITE]
-  ├── Dual Waterproof DS18B20 Probes (Core / Saline Container Temp)
-  ├── SHT31 / DHT22 (Chamber Relative Humidity & Ambient Temp)
-  ├── MPU-6050 6-DOF IMU (Shock Impact & Continuous Vibration)
-  ├── Magnetic Reed Switch (Lid Open & Tamper Detection)
-  ├── INA219 (Battery Voltage, Current Drain & SoC Monitoring)
-  └── NEO-8M / NEO-6M GPS (Geographic Coordinates, Speed & ETA)
+  ├── 2× 7Semi DS18B20 Waterproof Probes (Core / Saline Container Temp)
+  ├── DHT22 AM2302 (or SHT31) (Chamber Relative Humidity & Ambient Temp)
+  ├── MPU-6050 3-Axis Accelerometer & Gyro (Shock > 2g & RMS Vibration)
+  ├── Reed Switch 2×14mm + Neodymium Magnet (Lid Breach & Open Duration)
+  ├── INA219 I2C Monitor (Battery Voltage, Current Draw & SoC)
+  └── NEO-6M GPS with EPROM (Location, Speed, Route Tracking & ETA)
                              │
                              ▼
- [2. EDGE COMPUTE & ACTUATION - ESP32]
-  ├── FreeRTOS Task Scheduling (Deterministic Dual-Core Processing)
-  ├── Sensor Fusion & Local Threshold Verification
+ [2. EDGE COMPUTE & ACTUATION - ESP32-WROOM-32 (38-Pin)]
+  ├── FreeRTOS Task Scheduling (Dual-Core Processing)
+  ├── Sensor Fusion, SSD1306 0.96" OLED Readout & 5V Active Buzzer (TRI > 50)
   ├── Edge Baseline TRI Computation
-  └── Closed-Loop PWM PID Temperature Control
+  └── Closed-Loop PWM PID Control via DFRobot Gravity 20A MOSFET
          │
-         ├──► TEC1-12706 Thermoelectric Peltier Module + Heat Exchanger
-         └──► 12V Dual Circulation / Exhaust Fans
+         ├──► Pro-Range TEC1-12706 Peltier Module (6A) + Aluminum Heatsinks
+         └──► 12V Dual Cooling Fans (Hot/Cold Side Dissipation)
                              │
                              ▼
  [3. CONNECTIVITY & TELEMETRY]
-  └── A7672S / SIM7600 4G LTE Module (MQTT / HTTPS with TLS)
+  └── A7672S 4G LTE GSM Modem (MQTT / HTTPS) [or ESP32 Wi-Fi for Bench Demo]
                              │
                              ▼
  [4. CLOUD & HOSPITAL DASHBOARD]
@@ -58,27 +58,41 @@ Organ transplantation is a time-critical surgical intervention where the viabili
 
 ---
 
-## 3. Hardware Bill of Materials (BOM) & Budget
+## 3. Hardware Bill of Materials (Robu.in Shopping List)
 
-All components are selected for high market availability, low power consumption, and affordability.
+All components are selected for high market availability on Robu.in, low power consumption, and affordability.
 
-| Subsystem | Component & Model | Functional Role | Approx. Cost (INR) | Approx. Cost (USD) |
-| :--- | :--- | :--- | :---: | :---: |
-| **Compute Core** | ESP32 DevKit V1 (30-pin) | Dual Xtensa cores, FreeRTOS, edge fail-safe logic | ₹450 | ~$5.50 |
-| **Organ Temp** | 2x DS18B20 (Waterproof Stainless) | Redundant immersion temperature probes ($\pm0.5^\circ\text{C}$) | ₹300 | ~$3.80 |
-| **Ambient & Humidity**| SHT31 / DHT22 (AM2302) | Chamber relative humidity & ambient baseline | ₹350 | ~$4.30 |
-| **Kinematics & Shock**| MPU-6050 (6-DOF IMU) | Detects transit drops/shocks ($>2.0g$) & RMS vibration | ₹180 | ~$2.20 |
-| **Location & Velocity**| NEO-6M / NEO-8M GPS | Geolocation, velocity tracking, route ETA calculation | ₹600 | ~$7.30 |
-| **Chamber Seal** | Magnetic Reed Switch & Magnet | Monitors lid breaches and unauthorized openings | ₹80 | ~$1.00 |
-| **Power Telemetry** | INA219 I2C Sensor Module | Real-time battery voltage, current, and SoC monitoring | ₹200 | ~$2.50 |
-| **Active Cooling** | TEC1-12706 Peltier + Heatsink + Fans | Active thermoelectric thermal regulation | ₹1,100 | ~$13.50 |
-| **Actuator Driver** | IRF520 MOSFET / 10A Relay Module | High-side PWM driver for Peltier and 12V fans | ₹120 | ~$1.50 |
-| **Cellular Uplink** | A7672S / SIM7600 4G LTE Module | Long-range cloud communication on road/flight transit | ₹1,900 | ~$23.00 |
-| **Portable Power** | 12V 3S Li-ion Battery (BMS) + Buck | 6–10 hour portable supply with 12V→5V DC-DC step down | ₹1,800 | ~$22.00 |
-| **Enclosure & UI** | 0.96" I2C OLED, Hard Box, Cables | Local lid status display and insulated chassis | ₹700 | ~$8.50 |
-| **Total Prototype Cost**| *(Complete working 4G system)* | | **~₹7,850** | **~$95.00** |
+### Sensors (~₹1,326)
 
-*Note: For student/lab-bench demonstrations without a dedicated cellular SIM, costs drop to under **₹5,500 (~$65)** using a mobile Wi-Fi hotspot.*
+| Component | Qty | Functional Role | Est. Cost (INR) |
+| :--- | :---: | :--- | :---: |
+| **7Semi DS18B20 Waterproof Temperature Sensor Probe (1m)** | ×2 | Redundant core saline/organ temperature sensing (~₹291 each) | ~₹582 |
+| **DHT22 AM2302 Digital Temperature & Humidity Sensor Module** *(or SHT31)* | ×1 | Chamber relative humidity and ambient baseline temperature | ~₹112 |
+| **MPU-6050 3-Axis Accelerometer & Gyro Sensor** | ×1 | Drop/impact ($>2g$) and RMS road vibration sensing | ~₹154 |
+| **NEO-6M GPS Module with EPROM** | ×1 | Live location, speed, route tracking, and ETA projection | ~₹279 |
+| **INA219 I2C Bi-Directional Current & Power Monitoring Module** | ×1 | Battery voltage, current draw, and state of charge | ~₹100 |
+| **Reed Switch 2×14mm Normally Open Magnetic Sensor (10 pcs)** | 1 pack | Lid breach/tamper count and open duration | ~₹99 |
+
+### Compute, Cooling, Connectivity & Display (~₹4,630 with 4G / ~₹1,461 Wi-Fi Only)
+
+| Component | Qty | Functional Role | Est. Cost (INR) |
+| :--- | :---: | :--- | :---: |
+| **ESP32-WROOM-32 38-Pin Development Board** | ×1 | Main dual-core FreeRTOS controller (sensor polling, PID loop, edge TRI, Wi-Fi) | ~₹449 |
+| **Pro-Range TEC1-12706 40×40mm Thermoelectric Peltier Module (6A)** | ×1 | Active closed-loop cooling element | ~₹225 |
+| **DFRobot Gravity MOSFET Power Controller (20A, 3.3V–10V logic)** | ×1 | PWM actuator driver to switch the 12 V Peltier from the ESP32 | ~₹479 |
+| **4G LTE GSM Modem (A7672S)** *(optional—skip for a Wi-Fi bench demo)* | ×1 | Cellular 4G MQTT/HTTPS telemetry | ~₹3,169 |
+| **LM2596 2A Buck Step-Down Converter Module (with LED Voltmeter)** | ×1 | Steps 12 V battery power down to 5 V for logic and sensors | ~₹129 |
+| **0.96" Yellow-Blue I2C OLED Display Module (SSD1306)** | ×1 | Local live temperature and edge TRI readout | ~₹179 |
+
+### Supporting Accessories to Add to Cart
+- **18650 Li-ion Cells** (×3) + **3×18650 Series Cell Holder** (~₹129) + **3S 20A Li-ion BMS Board** — 12 V portable battery pack
+- **Aluminum Heatsinks** (×2, 40×40 mm or larger) + **12 V Cooling Fans** (×2) + **Thermal Paste** — Required hot/cold side cooling for the Peltier
+- **5 V Active Buzzer** — Local audible alarm when edge TRI > 50
+- **Small Neodymium Magnet** — Triggers the lid-open reed switch
+- **4.7 kΩ Resistor** — Pull-up resistor for the DS18B20 1-Wire bus
+- **Jumper Wires, Breadboard / Perfboard, and Insulated Hard Box** — Wiring and prototype enclosure
+
+> **Priced Robu.in Subtotal (incl. ~₹129 cell holder):** **~₹2,916** (Wi-Fi bench demo) or **~₹6,085** (full 4G LTE prototype), plus remaining supporting accessories.
 
 ---
 
@@ -172,10 +186,10 @@ $$S_{lid}(t) = \min\Big(100, \; 30 \cdot N_{open} + 0.5 \cdot t_{open\_seconds}\
 ## 6. Software Architecture & Telemetry Pipeline
 
 ### ESP32 Firmware (FreeRTOS Tasks)
-1. **`Task_SensorPoll` (Core 0, 10 Hz):** Reads I2C (MPU6050, INA219, SHT31) and OneWire (DS18B20).
-2. **`Task_ThermalPID` (Core 0, 2 Hz):** Computes Peltier PWM duty cycle based on error $e(t) = T_{target} - T_{actual}$.
-3. **`Task_EdgeTRI` (Core 1, 0.2 Hz):** Computes edge TRI score and triggers local OLED/buzzer if $TRI > 50$.
-4. **`Task_CellularUplink` (Core 1, 0.1 Hz):** Transmits compressed JSON payload via MQTT over 4G.
+1. **`Task_SensorPoll` (Core 0, 10 Hz):** Reads I2C (`MPU-6050`, `INA219`), 1-Wire (`7Semi DS18B20` with 4.7 kΩ pull-up), digital (`DHT22`), GPIO (`Reed Switch`), and UART (`NEO-6M GPS`).
+2. **`Task_ThermalPID` (Core 0, 2 Hz):** Computes PWM duty cycle for the `DFRobot Gravity 20A MOSFET` driving the `TEC1-12706 Peltier` based on $e(t) = T_{target} - T_{actual}$.
+3. **`Task_EdgeTRI` (Core 1, 0.2 Hz):** Computes edge TRI score, updates the `0.96" SSD1306 OLED`, and triggers the `5 V Active Buzzer` if $TRI > 50$.
+4. **`Task_TelemetryUplink` (Core 1, 0.1 Hz):** Transmits compressed JSON payload via MQTT/HTTPS over the `A7672S 4G LTE GSM Modem` (or built-in ESP32 Wi-Fi for bench demos).
 
 ### Standard Telemetry JSON Payload Format
 ```json
