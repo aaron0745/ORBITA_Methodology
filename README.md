@@ -63,10 +63,3 @@ $$TRI(t) = \min\Big(100, \; 0.40 \cdot S_{temp}(t) + 0.30 \cdot S_{time}(t) + 0.
 - **$S_{lid}(t)$**: Cumulative penalty for unauthorized lid openings and ambient air breaches.
 
 ---
-
-## 🚀 How to Enable GitHub Pages
-1. Push this repository to GitHub on branch `main`.
-2. Go to **Settings** > **Pages** in the repository.
-3. Under **Build and deployment > Source**, select **Deploy from a branch**.
-4. Choose Branch: **`main`** and Folder: **`/ (root)`**, then click **Save**.
-5. Your webpage will be live in 1–2 minutes!
